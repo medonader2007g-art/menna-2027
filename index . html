@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 — منونتي</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 88px;
+      font-family: Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #5a1228 0%, #360c18 46%, #18060c 100%);
+      color: #fff7f8;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* طبقة الفراشات والقلوب والنجوم (ظاهرة في القفل والموقع) */
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .fx-item {
+      position: absolute;
+      bottom: -44px;
+      opacity: 0;
+      filter: drop-shadow(0 0 10px rgba(245, 208, 122, 0.42));
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.85); opacity: 0; }
+      14% { opacity: 0.9; }
+      50% { transform: translateY(-54vh) translateX(20px) rotate(14deg) scale(1.08); opacity: 0.95; }
+      88% { opacity: 0.72; }
+      100% { transform: translateY(-110vh) translateX(-18px) rotate(-12deg) scale(0.95); opacity: 0; }
+    }
+
+    /* شاشة القفل مع رسومات رومانسية */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 20%, rgba(114, 22, 49, 0.94) 0%, rgba(36, 9, 18, 0.97) 62%, rgba(16, 4, 9, 0.99) 100%);
+    }
+
+    .lock-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 430px;
+      padding: 30px 22px 24px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(245, 208, 122, 0.55);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 0 28px rgba(255, 182, 193, 0.08);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .lock-art {
+      width: 100%;
+      max-width: 240px;
+      height: 82px;
+      margin: 0 auto 8px;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+    }
+
+    .lock-stickers {
+      font-size: 20px;
+      letter-spacing: 6px;
+      margin-bottom: 8px;
+      opacity: 0.95;
+    }
+
+    .lock-card h1 { margin: 0 0 8px; color: #f5d07a; font-size: 25px; }
+    .lock-card p { margin: 0 0 18px; opacity: 0.94; line-height: 1.75; }
+
+    .pass-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(245, 208, 122, 0.6);
+      background: rgba(0, 0, 0, 0.38);
+      color: #fff7f8;
+      font-size: 20px;
+      text-align: center;
+      letter-spacing: 3px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .pass-input:focus {
+      border-color: #ffe39f;
+      box-shadow: 0 0 0 3px rgba(245, 208, 122, 0.2);
+    }
+
+    .unlock-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 0;
+      background: linear-gradient(135deg, #f9e2a4, #e2b047);
+      color: #2b0912;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(245, 208, 122, 0.28);
+    }
+
+    .lock-err { min-height: 24px; margin-top: 10px; color: #ffc2ce; font-size: 14px; }
+
+    .page-wrap { position: relative; z-index: 2; display: none; }
+
+    .box {
+      max-width: 760px;
+      margin: 0 auto 20px;
+      padding: 24px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 208, 122, 0.42);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(6px);
+    }
+
+    h1, h2 { color: #f5d07a; margin-top: 0; text-align: center; }
+    .sub { text-align: center; opacity: 0.92; margin-bottom: 18px; }
+
+    .counter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .unit {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(245, 208, 122, 0.28);
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+    .unit span { display: block; font-size: 26px; font-weight: bold; color: #f5d07a; }
+
+    .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .card-btn {
+      padding: 13px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(245, 208, 122, 0.48);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff7f8;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .card-btn:hover, .card-btn:active { transform: translateY(-2px); background: rgba(245, 208, 122, 0.18); }
+
+    .msg {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(245, 208, 122, 0.34);
+      line-height: 1.85;
+    }
+
+    .fav-footer {
+      margin-top: 16px;
+      text-align: center;
+      color: #f5d07a;
+      font-weight: bold;
+      line-height: 1.8;
+    }
+
+    .surprise-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 0;
+      background: linear-gradient(135deg, #f9e2a4, #e2b047);
+      color: #2b0912;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(245, 208, 122, 0.28);
+    }
+
+    #mute-btn {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 2500;
+      padding: 10px 15px;
+      border-radius: 999px;
+      border: 0;
+      background: #f5d07a;
+      color: #2b0912;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+    }
+
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; }
+      .unit span { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+  <!-- شاشة القفل برسومات قلوب وفراشات -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <svg class="lock-art" viewBox="0 0 260 90" fill="none" aria-hidden="true">
+        <path d="M130 78 C130 78 52 46 52 24 C52 12 62 4 74 4 C83 4 90 10 93 17 C96 10 103 4 112 4 C124 4 130 12 130 24 Z" fill="#ff6b9d" opacity="0.9"/>
+        <path d="M130 78 C130 78 208 46 208 24 C208 12 198 4 186 4 C177 4 170 10 167 17 C164 10 157 4 148 4 C136 4 130 12 130 24 Z" fill="#f5d07a" opacity="0.9"/>
+        <circle cx="32" cy="48" r="5" fill="#ffd166" opacity="0.85"/>
+        <circle cx="228" cy="48" r="5" fill="#ffd166" opacity="0.85"/>
+        <path d="M18 22 L21 29 L28 32 L21 35 L18 42 L15 35 L8 32 L15 29 Z" fill="#fff0c2"/>
+        <path d="M242 22 L245 29 L252 32 L245 35 L242 42 L239 35 L232 32 L239 29 Z" fill="#fff0c2"/>
+      </svg>
+      <div class="lock-stickers">🦋 💖 ✨ 🤍 🌸</div>
+      <h1>منونتي 2027</h1>
+      <p>اكتبي تاريخ عيد ميلادك عشان تفتحي عالمنا الصغير 💛</p>
+      <input
+        id="passInput"
+        class="pass-input"
+        type="tel"
+        inputmode="numeric"
+        maxlength="10"
+        placeholder="مثال: 10102007"
+        autocomplete="off"
+      />
+      <button class="unlock-btn" id="unlockBtn" type="button">افتحي الموقع ✨</button>
+      <div class="lock-err" id="lockErr"></div>
+    </div>
+  </div>
+
+  <div class="page-wrap" id="pageWrap">
+    <div class="box">
+      <h1>🦋 كل سنة وأنتِ أجمل حاجة في حياتي 💛</h1>
+      <div class="sub">من 13 / 12 / 2026 الساعة 5:50 مساءً ✨</div>
+      <div class="counter">
+        <div class="unit"><span id="d">0</span>يوم</div>
+        <div class="unit"><span id="h">0</span>ساعة</div>
+        <div class="unit"><span id="m">0</span>دقيقة</div>
+        <div class="unit"><span id="s">0</span>ثانية</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>💌 رسالة ليكي يا منونتي</h2>
+      <p style="line-height: 1.95; margin: 0;">
+        يا منة، من أول دقيقة كلمتك فيها يوم 13 ديسمبر الساعة 5:50 وحسيت إن في حاجة حلوة دخلت يومي. سنة 2027 جاية وأنا نفسي نكون دايمًا سوا، وضحكتك وقلبك الحلو مايروحوش أبدًا 🤍✨
+      </p>
+    </div>
+
+    <div class="box">
+      <h2>🤍 كلمة تطمنك</h2>
+      <div class="cards">
+        <button class="card-btn" type="button" onclick="showReassure('مش محتاجة تثبتي حاجة ولا تخافي من بُكرة؛ أنا شايفك وفاهمك ومش هسيبك لوحدك 🤍.')">🌿 لما تحسي بقلق</button>
+        <button class="card-btn" type="button" onclick="showReassure('لو زعلنا أو حصل سوء تفاهم، الكلام والاحترام بينا دايمًا أقوى من أي مسافة أو خوف 🕊️.')">🕊️ وقت الزعل</button>
+        <button class="card-btn" type="button" onclick="showReassure('خدي وقتك في كل خطوة؛ مفيش ضغط عليكِ، وأنا موجود علشان أهوّن مش علشان أزوّد الحمل 💛.')">💛 على مهلك</button>
+        <button class="card-btn" type="button" onclick="showReassure('وجودك في حياتي أمان مش قلق؛ حتى في الأيام التقيلة، أنا في صفك 🦋.')">🛡️ أمان</button>
+        <button class="card-btn" type="button" onclick="showReassure('إحنا هنقول لعمك مع بعض ومفيش حاجة هتقف في وشنا؛ علشان إحنا دايمًا مع بعض وهنكون في ضهر بعض 🤍🛡️.')">🤝 هنواجه سوا</button>
+      </div>
+      <div class="msg" id="reassureMsg"></div>
+    </div>
+
+    <div class="box">
+      <h2>✨ كروت من القلب</h2>
+      <div class="cards">
+        <button class="card-btn" type="button" onclick="showMsg('أول لحظة كانت بداية فرق كبير في يومي، ومش هنساها أبدًا 🦋.')">📍 أول لحظة</button>
+        <button class="card-btn" type="button" onclick="showMsg('ضحكتك لحالها كفاية تغيّر مزاج اليوم كله وتخليه أنور 💛.')">💛 ضحكتك</button>
+        <button class="card-btn" type="button" onclick="showMsg('في 2027 نفسي نحقق أحلامنا خطوة ورا التانية وإيدينا في إيد بعض 🌙✨.')">🌙 أماني 2027</button>
+        <button class="card-btn" type="button" onclick="showMsg('وعد إنك هتفضلي دايمًا في الأولوية مهما حصل ❤️.')">❤️ وعد</button>
+      </div>
+      <div class="msg" id="cardMsg"></div>
+    </div>
+
+    <div class="box">
+      <h2>💬 أكتر رسايل عجبتك</h2>
+      <div class="cards">
+        <button class="card-btn" type="button" onclick="showFav(0)">💌 رسالة 1 — علشانك</button>
+        <button class="card-btn" type="button" onclick="showFav(1)">🤍 رسالة 2 — مش هسيبك</button>
+        <button class="card-btn" type="button" onclick="showFav(2)">❤️ رسالة 3 — بحبك</button>
+        <button class="card-btn" type="button" onclick="showFav(3)">😂 رسالة 4 — القمر وموكوس</button>
+        <button class="card-btn" type="button" onclick="showFav(4)">🕊️ رسالة 5 — مفيش حد بيزعل من نفسه</button>
+        <button class="card-btn" type="button" onclick="showFav(5)">💛 رسالة 6 — وانتي نفسي</button>
+      </div>
+      <div class="msg" id="favMsg"></div>
+      <div class="fav-footer">وكل كلمه قولتها كانت من قلبي بجد ❤️</div>
+    </div>
+
+    <div class="box">
+      <h2>🤝 وعودي ليكي في 2027</h2>
+      <div class="cards">
+        <button class="card-btn" type="button" onclick="showPromise('وعد إني هسمعك دايمًا بنفس الاهتمام والصبر، ومش ههون زعلك أبدًا 🤍.')">🤍 وعد بالاهتمام</button>
+        <button class="card-btn" type="button" onclick="showPromise('وعد أكون سندك في أي وقت صعب قبل أي وقت حلو 🦋.')">🛡️ وعد بالسند</button>
+        <button class="card-btn" type="button" onclick="showPromise('وعد نحافظ على صراحتنا واحترامنا لبعض مهما حصل ✨.')">🌱 وعد بالصدق</button>
+        <button class="card-btn" type="button" onclick="showPromise('وعد نعمل ذكريات جديدة في 2027 تخليكِ مبتسمة من القلب 💖.')">💖 وعد بالذكريات</button>
+        <button class="card-btn" type="button" onclick="showPromise('وعد إننا هنسافر ألمانيا مع بعض ونعمل هناك أحلى ذكريات 🇩🇪✈️.')">🇩🇪 سفر ألمانيا</button>
+        <button class="card-btn" type="button" onclick="showPromise('وعد هنسافر كوستاريكا مع بعض ونسمع أمير عيد سوا 🇨🇷🎶.')">🇨🇷 كوستاريكا وأمير عيد</button>
+      </div>
+      <div class="msg" id="promiseMsg"></div>
+    </div>
+
+    <div class="box">
+      <button class="surprise-btn" type="button" onclick="togglelast()">🎁 دوسي هنا للمفاجأة الأخيرة</button>
+      <div class="msg" id="lastMsg">
+        لو في أمنية واحدة في 2027 فهي إننا نفضل كويسين لبعض ومع بعض، وصوتك وضحكتك يفضلوا منورين أيامي 🤍🦋
+      </div>
+    </div>
+  </div>
+
+  <audio id="bg-music" src="song.mp3" preload="auto" loop></audio>
+  <button id="mute-btn" type="button">🔇 كتم</button>
+
+  <script>
+    const PASSCODES = ["10102007", "1010"];
+
+    function normalizeDigits(str) {
+      return str
+        .trim()
+        .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
+        .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776))
+        .replace(/[\s./-]/g, "");
+    }
+
+    const lockScreen = document.getElementById("lockScreen");
+    const pageWrap = document.getElementById("pageWrap");
+    const passInput = document.getElementById("passInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const lockErr = document.getElementById("lockErr");
+    const fxLayer = document.getElementById("fxLayer");
+    const bgMusic = document.getElementById("bg-music");
+    const muteBtn = document.getElementById("mute-btn");
+
+    function startMusicWithControls() {
+      if (!bgMusic) return;
+      bgMusic.play().catch(() => {});
+      if (muteBtn) {
+        muteBtn.style.display = "inline-block";
+        muteBtn.textContent = bgMusic.muted ? "🔊 تشغيل الصوت" : "🔇 كتم";
+      }
+    }
+
+    function spawnFx(count = 20) {
+      if (!fxLayer || fxLayer.childElementCount > 0) return;
+      const glyphs = ["🦋", "💛", "💖", "✨", "🤍", "🌸", "💘"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "fx-item";
+        el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+        el.style.left = Math.random() * 100 + "%";
+        el.style.fontSize = (16 + Math.random() * 17) + "px";
+        el.style.animationDuration = (7 + Math.random() * 7) + "s";
+        el.style.animationDelay = (Math.random() * 5) + "s";
+        fxLayer.appendChild(el);
+      }
+    }
+
+    function burstHearts() {
+      if (!fxLayer) return;
+      const burst = ["💖", "🦋", "💛", "✨", "🤍"];
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement("span");
+        el.className = "fx-item";
+        el.textContent = burst[i % burst.length];
+        el.style.left = (12 + Math.random() * 76) + "%";
+        el.style.fontSize = (20 + Math.random() * 14) + "px";
+        el.style.animationDuration = (4.5 + Math.random() * 3) + "s";
+        el.style.animationDelay = "0s";
+        fxLayer.appendChild(el);
+        setTimeout(() => el.remove(), 8000);
+      }
+    }
+
+    spawnFx(18);
+
+    function unlockSite() {
+      const val = normalizeDigits(passInput.value);
+      if (PASSCODES.includes(val)) {
+        lockScreen.style.display = "none";
+        pageWrap.style.display = "block";
+        burstHearts();
+        startMusicWithControls();
+      } else {
+        lockErr.textContent = "مش ده التاريخ الصح يا منونتي، جرّبي تاني 🙈";
+        passInput.focus();
+      }
+    }
+
+    unlockBtn.addEventListener("click", unlockSite);
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlockSite();
+    });
+
+    const start = new Date(2026, 11, 13, 17, 50, 0).getTime();
+    function tick() {
+      const diff = Math.max(0, Date.now() - start);
+      document.getElementById("d").textContent = Math.floor(diff / 86400000);
+      document.getElementById("h").textContent = Math.floor((diff / 3600000) % 24);
+      document.getElementById("m").textContent = Math.floor((diff / 60000) % 60);
+      document.getElementById("s").textContent = Math.floor((diff / 1000) % 60);
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    function showReassure(txt) {
+      const el = document.getElementById("reassureMsg");
+      el.textContent = txt;
+      el.style.display = "block";
+    }
+
+    function showMsg(txt) {
+      const el = document.getElementById("cardMsg");
+      el.textContent = txt;
+      el.style.display = "block";
+    }
+
+    const favMessages = [
+      "هعمل اي حاجه علشانك مهما كانت ايه ومش هيفرق معايا حد غيرك",
+      "انا والله العظيم مش هسيبك مهما حصل",
+      "خلاص بحبك وبموت فيكي وبعشقك",
+      "بس هما يعرفوني ان انا مفيش حد بيعرف يلفت انتباهي حتي تخيلي بقا لو انا بحب شخص الحب دا كله هما هيعرفوا ان انتي مش شبه اي حد وكمان امي بتقولي القمر دي بتبصلك انت يا موكوس 😂😂",
+      "مفيش حد بيزعل من نفسه",
+      "وانتي نفسي"
+    ];
+
+    function showFav(index) {
+      const txt = favMessages[index];
+      const el = document.getElementById("favMsg");
+      if (!txt || !el) return;
+      el.textContent = txt;
+      el.style.display = "block";
+    }
+
+    function showPromise(txt) {
+      const el = document.getElementById("promiseMsg");
+      el.textContent = txt;
+      el.style.display = "block";
+    }
+
+    function togglelast() {
+      const el = document.getElementById("lastMsg");
+      const isOpening = el.style.display !== "block";
+      el.style.display = isOpening ? "block" : "none";
+
+      if (bgMusic && bgMusic.paused) {
+        startMusicWithControls();
+      }
+      if (isOpening) {
+        burstHearts();
+      }
+    }
+
+    if (muteBtn && bgMusic) {
+      muteBtn.addEventListener("click", () => {
+        bgMusic.muted = !bgMusic.muted;
+        muteBtn.textContent = bgMusic.muted ? "🔊 تشغيل الصوت" : "🔇 كتم";
+      });
+    }
+  </script>
+</body>
+</html>
